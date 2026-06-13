@@ -1,0 +1,53 @@
+Meeting: Sprint Planning (Week 22)
+Date: Monday, June 9, 2026 10:00 AM
+Attendees: Dev, Kanishk, Purv, Vinay
+
+Discussion:
+
+Dev: Alright team, let's plan out the sprint. Kanishk, you'll handle the database migration for the user schema. That needs to be done by Friday.
+
+Kanishk: Sure, I can do that. I'll also set up the monitoring dashboard for production.
+
+Dev: Sounds good. Purv, can you build the JWT auth middleware? We need it by end of sprint — June 19th.
+
+Purv: Yeah, I'll take that. Should I also review Vinay's API PR when it's ready?
+
+Dev: Yes, Purv, you'll review the API PR. Vinay, I need you to write integration tests for the payment module. Priority is high due to the compliance deadline.
+
+Vinay: I'll start on that today. I can also investigate the memory leak in the background worker.
+
+Dev: Good. Now, who wants to handle the Sentry setup for error tracking? Kanishk?
+
+Kanishk: I can take that too. Not too complex.
+
+Dev: OK Vinay, you're also on call documentation — write deployment runbook for the new pipeline.
+
+Vinay: Sure.
+
+Dev: There's an open question about Redis caching — should we use Redis Cloud or self-host? Anyone have thoughts?
+
+Purv: I'd prefer self-hosted for now. Let's revisit next quarter.
+
+Dev: OK, we'll self-host. So Kanishk and I need to set up the Redis instance. Kanishk, you handle the config and I'll provision the server.
+
+Kanishk: Works for me.
+
+Dev: Purv, you're also on the login page redesign — update the UI for the new auth flow. Low urgency, just fit it in when you can.
+
+Purv: OK.
+
+Dev: We also discussed deprecating the legacy API, but that'll wait until the new auth is stable. No owner yet.
+
+Kanishk: What about the alert system for production monitoring?
+
+Dev: Good question. Let's add that to the backlog — Vinay, can you look into alerting options and recommend something?
+
+Vinay: Sure, I'll research and report back by next sprint.
+
+Dev: Alright, anyone have tasks they're dropping?
+
+Purv: I'm dropping the load testing task — too overloaded right now. Let's defer it.
+
+Dev: Noted. Let's move it to next sprint. And one final thing — Kanishk, you owe me that architecture diagram. Wasn't that due yesterday?
+
+Kanishk: Yeah, it's overdue. I'll get it done today.

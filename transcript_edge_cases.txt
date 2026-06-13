@@ -1,0 +1,89 @@
+Sprint Planning & Architecture Review - 2025-06-21
+
+Attendees: Dev (Tech Lead), Kanishk (Backend Engineer), Purv (Full Stack Engineer), Vinay (Junior Engineer)
+
+Dev: Let's start the sprint planning. Vinay, I need you to write API integration tests for the user service. They need to cover all CRUD endpoints. Due by end of this week.
+
+Vinay: Sure, I'll get those done by Friday.
+
+Dev: Purv, you're on the authentication module. Build the JWT-based auth service with refresh tokens. This is high priority, needs to be done before the next sprint starts.
+
+Purv: Understood. I'll start today and have a working prototype by Wednesday.
+
+Dev: Also, someone needs to set up the Redis cache layer for session management. I'm not sure who should own that yet — we can figure that out later.
+
+Kanishk: I can scope it out if needed, but I'd need to know the expected TTL and eviction policy first.
+
+Purv: On the frontend side, I'll also need to update the login page to handle the new auth flow.
+
+Kanishk: We should maybe look into migrating from REST to WebSockets for the real-time notifications. Could help with latency.
+
+Dev: That's something to explore in the next sprint. Not urgent now.
+
+Dev: The database migration for the user table schema — that needs to happen. Dev and Purv should both review the migration script before it runs.
+
+Dev: Kanishk, I also want you to investigate the memory leak in the background job processor. Yesterday was the deadline on that actually — we need it done ASAP.
+
+Kanishk: I know, I've been debugging it. I'll push a fix today.
+
+Dev: Vinay, that PR review I asked you to do — that was due yesterday. Did you get to it?
+
+Vinay: Sorry, not yet. I'll do it first thing today.
+
+Purv: We also agreed to use PostgreSQL for the new reporting service. I'll set up the schema.
+
+Kanishk: And we decided on Redis for caching in the auth service.
+
+Dev: Right. Kanishk, you'll set up the Redis instance and configure it for the auth service.
+
+Kanishk: Got it.
+
+Dev: One more thing — the deployment pipeline needs to be updated to include automated rollbacks. No one's specifically assigned to this yet but it needs doing. Purv, can you handle it?
+
+Purv: I can't take that on this sprint, I'm already overloaded with the auth module and login page.
+
+Dev: Okay, we'll revisit that next sprint then.
+
+Kanishk: What about the monitoring dashboard for production? Who's owning that?
+
+Dev: I'll handle the monitoring dashboard setup myself.
+
+Vinay: Dev, there's the error tracking integration too — Sentry setup for the new services.
+
+Dev: Right. Kanishk, you can take that since you're already looking at the background jobs.
+
+Kanishk: Sure, I can add Sentry to both the background processor and the API layer.
+
+Purv: Also, the documentation for the auth flow needs to be written. Someone should do that before the sprint ends.
+
+Dev: Good point. No one has bandwidth for it this sprint it seems. Let's leave it as an open item.
+
+Dev: Let me summarize.
+
+Decisions made:
+- PostgreSQL for new reporting service
+- Redis for auth service caching
+- JWT with refresh tokens for authentication
+- Automated rollbacks in deployment pipeline (deferred to next sprint)
+- Sentry for error tracking on background processor and API layer
+
+Action items:
+- Vinay: Write API integration tests for user service (due end of week)
+- Purv: Build JWT auth service with refresh tokens (due before next sprint)
+- Purv: Update login page for new auth flow
+- Dev & Purv: Review database migration script for user table schema
+- Kanishk: Fix memory leak in background job processor (was due yesterday — overdue)
+- Kanishk: Set up Redis for auth service caching
+- Kanishk: Integrate Sentry error tracking for background processor and API layer
+- Vinay: Review outstanding PR (was due yesterday — overdue)
+- Dev: Set up monitoring dashboard for production
+- Someone: Set up Redis cache layer for session management (owner TBD)
+- Someone: Update deployment pipeline with automated rollbacks (deferred)
+- Someone: Write auth flow documentation
+
+Open questions:
+- Should we migrate from REST to WebSockets for real-time notifications?
+- Who will own the Redis cache layer for session management?
+- What is the expected TTL and eviction policy for Redis sessions?
+- Who will write the auth flow documentation?
+- When will automated rollbacks be implemented?

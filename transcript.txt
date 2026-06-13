@@ -1,0 +1,63 @@
+Weekly Sync - 2026-06-14
+
+Attendees: Dev, Kanishk, Purv, Vinay
+
+Dev: Let's start with the onboarding flow redesign. Purv, you were working on the multi-step form, how's that looking?
+
+Purv: Almost done. I've got the UI ready, just need to wire up the backend validation. Should be ready by end of sprint.
+
+Dev: Good. And the email notification service — who's handling that?
+
+Kanishk: I can take that. Will write the template engine and integrate with SendGrid.
+
+Vinay: I've been looking into the session timeout issue. I think we need to increase it from 15 to 30 minutes for the document editor. Users keep losing work.
+
+Dev: Okay, make that change and push it. Also, I noticed the search feature is slow — we need to add indexing on the title and description fields.
+
+Purv: I'll handle that after the form is done. Should be quick.
+
+Kanishk: Dev, you mentioned we should set up a staging environment. Any progress?
+
+Dev: Not yet. I'll get the Docker Compose config ready by Wednesday. Purv, I need you to review it once I'm done.
+
+Purv: Sure, just ping me.
+
+Vinay: The analytics dashboard we discussed last week — should we use Mixpanel or build our own?
+
+Dev: Let's use Mixpanel for now. Kanishk, can you set up the integration and create a few initial dashboards?
+
+Kanishk: Yeah, I can do that. What metrics do we want?
+
+Dev: User signups, session duration, feature usage. Start with those.
+
+Purv: And Dev, we need to decide on the database migration strategy for the new schema. Are we doing blue-green or just a simple migration script?
+
+Dev: Good question. Let's go with a migration script but with rollback support. I'll write the migration plan and share it.
+
+Vinay: I found a bug in the permissions module — users with viewer role can access the settings page. Should I fix it?
+
+Dev: Yes, that's critical. Fix it today and assign it to yourself.
+
+Kanishk: Maybe we could also look into adding rate limiting on the API. Not urgent but something to keep in mind.
+
+Dev: Noted. Let's also talk about the mobile app. Are we doing React Native or Flutter?
+
+Purv: I've been researching both. React Native has better ecosystem for our stack. I'll put together a comparison doc by Friday.
+
+Dev: Sounds good. And Kanishk, you mentioned the CI pipeline needs some love.
+
+Kanishk: Yeah, the build times are getting long. I'll optimize the Docker layers and add caching. Can do it by end of this week.
+
+Vinay: I can help with that if needed.
+
+Decisions:
+- Use Mixpanel for analytics instead of building in-house
+- Migration script with rollback support (not blue-green)
+- React Native for mobile app development
+- Session timeout increased to 30 minutes for document editor
+- Multiple action items prioritized for current sprint
+
+Open questions:
+- Should we add rate limiting to the API?
+- When will the database migration plan be finalized?
+- What's the fallback if SendGrid goes down?

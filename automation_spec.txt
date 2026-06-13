@@ -1,0 +1,109 @@
+PROJECT: Meeting Transcript -> Jira Tickets + Slack Summary (Agentic Automation)
+
+GOAL
+Build a Python script that takes a meeting transcript (text file) as input and runs an
+agentic tool-calling loop (using the Anthropic API) to:
+  1. Identify action items, decisions made, and open questions from the transcript
+  2. Create Jira Cloud tickets for clear action items
+  3. Match assignees mentioned in the transcript to real Jira users where possible
+  4. Post a structured summary to a Slack channel via Incoming Webhook
+  5. Skip duplicate runs (idempotency)
+
+ARCHITECTURE
+Single agentic loop, NOT a multi-agent framework. One Claude model instance with
+tool/function definitions below. The model receives the transcript + system prompt,
+and is allowed to call tools repeatedly until it decides the task is complete (signal
+via a final "done" message or a dedicated `finish` tool).
+
+TOOLS TO DEFINE (function calling schema)
+1. search_jira_users(query: string)
+   - Calls Jira API GET /rest/api/3/user/search?query=<query>
+   - Returns list of {accountId, displayName}
+   - Used to fuzzy-match names mentioned in transcript to real Jira accounts
+
+2. create_jira_ticket(summary: string, description: string, assignee_account_id: string | null, labels: list[string])
+   - Calls Jira API POST /rest/api/3/issue
+   - issuetype: "Task", project key from env var JIRA_PROJECT_KEY
+   - If assignee_account_id is null, leave unassigned
+   - If confidence label is "low", add label "needs-review"
+   - Returns created ticket key + URL
+
+3. post_slack_summary(blocks: object)
+   - Sends Slack Block Kit JSON payload to webhook URL from env var SLACK_WEBHOOK_URL
+   - Should be called once, at the end, after all tickets are created
+
+4. finish(message: string)
+   - Signals the agent loop is complete; loop exits after this call
+
+AGENT BEHAVIOR / SYSTEM PROMPT REQUIREMENTS
+- Read the full transcript.
+- Extract three categories: action items, decisions made, open questions.
+- For each action item, assign a confidence level (high/medium/low) based on how
+  explicit the commitment and owner are in the transcript.
+  - High confidence: clear task + clear owner -> create ticket normally
+  - Medium confidence: clear task, unclear owner -> call search_jira_users to try
+    matching a name mentioned nearby; if no match, create ticket unassigned with
+    label "needs-assignment"
+  - Low confidence: vague/ambiguous item (e.g. "we should maybe look into...") ->
+    still create a ticket but label it "needs-review" so a human triages it
+- After processing all action items and creating tickets, build a Slack Block Kit
+  message with these sections:
+  - Header: meeting title/date (if mentioned, else "Meeting Summary")
+  - Section: Decisions Made (bullet list)
+  - Section: Open Questions (bullet list)
+  - Section: Action Items Created (bullet list, each with Jira ticket key as a
+    clickable link, assignee name or "Unassigned", and confidence flag if
+    medium/low)
+- Call post_slack_summary once with this payload.
+- Call finish() when done.
+
+IDEMPOTENCY
+- Before processing, compute a hash (e.g. SHA256) of the transcript file content.
+- Store hash + list of created ticket keys in a local JSON file (state.json).
+- If the same hash is found in state.json, skip processing and print
+  "Already processed - tickets: [list]" instead of re-running the agent loop.
+
+SELF-CRITIQUE PASS (optional but include if straightforward)
+- After the Slack message is built (before posting), make one additional Claude
+  call: "Review this summary for missing items, duplicates, or ambiguity. Return
+  any issues found." Print this critique to console/log regardless of content,
+  for transparency. Do not block posting on this.
+
+CONFIG / ENV VARS NEEDED
+  ANTHROPIC_API_KEY
+  JIRA_BASE_URL        (e.g. https://yourdomain.atlassian.net)
+  JIRA_EMAIL
+  JIRA_API_TOKEN
+  JIRA_PROJECT_KEY
+  SLACK_WEBHOOK_URL
+
+INPUT
+  A plain text file: transcript.txt (path passed as CLI argument)
+
+OUTPUT / CONSOLE LOGGING
+  - Print each tool call the agent makes and its result (for transparency/demo)
+  - Print final list of created Jira ticket keys + URLs
+  - Print confirmation that Slack message was posted
+  - Print self-critique output if generated
+
+ERROR HANDLING
+  - Wrap all Jira/Slack API calls in try/except with retry (max 2 retries, simple
+    backoff)
+  - If Jira ticket creation fails for an item, log the error, continue with
+    remaining items, and note the failure in the Slack summary under a
+    "Failed to Create" section
+  - If Slack post fails entirely, print the full summary to console as fallback
+
+DELIVERABLES FROM THIS SCRIPT
+  - main.py (the agent loop + tool implementations)
+  - requirements.txt
+  - .env.example showing required env vars
+  - README.md with setup steps (Jira API token creation, Slack webhook creation,
+    how to run: python main.py transcript.txt)
+
+NOTES
+  - Keep this as ONE script with clearly separated functions, not multiple files/
+    modules/agents. Single agentic loop is intentional - do not add LangChain,
+    CrewAI, or similar frameworks.
+  - Favor readability and clear comments over abstraction, since this will be
+    explained in a written report.
